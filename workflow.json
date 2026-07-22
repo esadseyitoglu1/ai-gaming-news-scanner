@@ -1,0 +1,451 @@
+{
+  "name": "Oyun Haberleri - Akıllı Reels & Fallback Sistemi",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen, Instagram Reels ve TikTok dinamiklerini, Gen-Z gamer kültürünü ve oyuncu topluluğunun hassasiyetlerini çok iyi bilen AGRESİF ve ACIMASIZ bir oyun medyası editörüsün. Aşağıdaki haberi incele ve sosyal medyada etkileşim alma / viral olma potansiyeline göre 1 ile 10 arasında bir VİRAL PUANI ver.\n\n🔴 1 - 3 PUAN (KESİNLİKLE ÇÖP / B2B KURUMSAL HABERLER):\n- Şirketlerin kurumsal isim değişiklikleri (rebranding), ajans/danışmanlık duyuruları.\n- Şirket içi yönetici atamaları, finansal raporlar, sponsorluk veya iş ortaklığı anlaşmaları.\n- Sıradan PR/pazarlama bültenleri, küçük yama notları, kurumsal etkinlik duyuruları.\n*(BU TARZ KURUMSAL / PR HABERLERİNE ACIMADAN MAX 1 VEYA 2 PUAN VER!)*\n\n🟡 4 - 6 PUAN (ORTA / DÜŞÜK İLGİ):\n- Bilinmeyen/küçük bağımsız (indie) oyun duyuruları, rutin güncellemeler, standart oyun içi etkinlikler.\n\n🟢 7 - 10 PUAN (SÜPER VİRAL / YÜKSEK ETKİLEŞİM):\n- Donanım krizleri (Steam, GPU, RAM, konsol/oyun zamları, bölgesel fiyat artışları).\n- Kitlesel işten çıkarmalar, stüdyo kapanışları, dev yayıncı krizleri ve oyuncu isyanları/dramaları.\n- Dev oyun sızıntıları (leaks), GTA 6, Witcher, LoL, Valorant, PS5 Pro vb. popüler oyun/konsol gelişmeleri.\n- Oyuncuları doğrudan heyecanlandıracak büyük ücretsiz oyun fırsatları veya şok duyurular.\n\nSADECE ve SADECE aşağıdaki JSON formatında yanıt ver, ekstra hiçbir açıklama veya ön yazı yazma:\n\n{\n  \"puan\": 8,\n  \"ozet\": \"Haberin Türkçe, merak uyandıran ve tek cümlelik özeti\"\n}\n\nHaber Başlığı: {{ $json.title }}\nHaber Metni: {{ $json.contentSnippet }}"
+      },
+      "id": "977217a0-f613-4211-8033-370d18a04a28",
+      "name": "Gemini Flash (Bedava Filtreleme & Skorlama)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -608,
+        64
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ JSON.parse($json.text.replace(/```json|```/g, '').trim()).puan }}",
+              "operation": "largerEqual",
+              "value2": 8
+            }
+          ]
+        }
+      },
+      "id": "734c98a8-97a9-4e1f-85d4-86672e9d0d6f",
+      "name": "Viral Puan >= 7 mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen oyun dünyasını çok iyi bilen, enerjik ve samimi bir sosyal medya içerik üreticisisin.\nAşağıdaki oyun haberinden Instagram Reels / TikTok için 30-45 saniyelik viral bir video senaryosu hazırla.\n\nÇIKTI FORMATI (Medya ekibi doğrudan bunu kullanacak):\n\n🎬 HOOK (İlk 3 saniye kullanıcıyı tutacak kanca cümle):\n🎙️ DIŞ SES METNİ (Max 80 kelime, akıcı ve heyecanlı Türkçe):\n🖼️ B-ROLL / GÖRSEL TAVSİYESİ (Arkada oynatılacak oyun içi gameplay veya görsel önerisi):\n💬 CALL TO ACTION (Yorum yaptıracak veya arkadaşa attıracak kapanış sorusu):\n\nHaber Başlığı: {{ $('Limit').item.json.title }}\nHaber İçeriği: {{ $('Limit').item.json.contentSnippet }}"
+      },
+      "id": "1cc604af-5f91-4266-bf31-0695c0d8fead",
+      "name": "Claude 3.5 Sonnet (Ana Senaryo Yazar)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -176,
+        -80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        128
+      ],
+      "id": "b5dbce1f-6a5d-4eec-8f5f-a36f5cd0b836",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "[YOUR_ANTHROPIC_CREDENTIAL_ID]",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -304
+      ],
+      "id": "bf0bcaaf-63e1-4dc0-86b7-ddcaf190447c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -608,
+        272
+      ],
+      "id": "72aaf301-9570-4b43-9ae2-90b5047187f8",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "[YOUR_ANTHROPIC_CREDENTIAL_ID]",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "[YOUR_TELEGRAM_CHAT_ID]",
+        "text": "={{ $json.text }}\n\n---\n🔗 Haberin Kaynağı: {{ $('Limit').item.json.link }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        -416
+      ],
+      "id": "08bb5ee0-29ff-4240-8d79-51907394ef12",
+      "name": "Send a text message",
+      "webhookId": "[YOUR_WEBHOOK_ID]",
+      "credentials": {
+        "telegramApi": {
+          "id": "[YOUR_TELEGRAM_CREDENTIAL_ID]",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://www.pcgamer.com/rss/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -16
+      ],
+      "id": "0d9abf7b-91cc-40d8-be81-9bf02fa4c5e0",
+      "name": "RSS Feed Trigger"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://www.eurogamer.net/feed"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        128
+      ],
+      "id": "9f3884c9-1d31-4a4d-a1e3-99f1d6a750fd",
+      "name": "RSS Feed Trigger1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://www.gematsu.com/feed"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        288
+      ],
+      "id": "609ccba6-bd2e-4c59-8e5d-d55a3af9d66b",
+      "name": "RSS Feed Trigger2"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://www.gamesindustry.biz/feed/news"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        -160
+      ],
+      "id": "534c7d86-6e55-452f-97d2-aa4dc8cd541a",
+      "name": "RSS Feed Trigger3"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://tr.ign.com/feed.xml"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1280,
+        -320
+      ],
+      "id": "1138c1f3-b181-4c6d-a146-a791f9ee5e89",
+      "name": "RSS Feed Trigger4"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://www.merlininkazani.com/rss"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        448
+      ],
+      "id": "7f26b41a-36c7-44c9-96bd-ae66992bbfce",
+      "name": "RSS Feed Trigger5"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 */2 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://mobidictum.com/tr/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        624
+      ],
+      "id": "f21a5524-6a68-4fa5-bb32-1c6c05091a7e",
+      "name": "RSS Feed Trigger6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gemini Flash (Bedava Filtreleme & Skorlama)": {
+      "main": [
+        [
+          {
+            "node": "Viral Puan >= 7 mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Viral Puan >= 7 mi?": {
+      "main": [
+        [
+          {
+            "node": "Claude 3.5 Sonnet (Ana Senaryo Yazar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude 3.5 Sonnet (Ana Senaryo Yazar)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Claude 3.5 Sonnet (Ana Senaryo Yazar)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Gemini Flash (Bedava Filtreleme & Skorlama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini Flash (Bedava Filtreleme & Skorlama)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger4": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger3": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger5": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger6": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "[YOUR_VERSION_ID]",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "[YOUR_INSTANCE_ID]"
+  },
+  "nodeGroups": [],
+  "id": "[YOUR_WORKFLOW_ID]",
+  "tags": []
+}

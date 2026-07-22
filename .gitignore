@@ -1,0 +1,63 @@
+# ============================================
+# n8n Workflow - .gitignore
+# ============================================
+
+# Orijinal, maskelenmemiş workflow dosyaları
+# (Asla commit etme — hassas veri içerir!)
+Oyun*
+*.backup.json
+*_original.json
+*_raw.json
+
+# Ortam değişkenleri ve sırlar
+.env
+.env.*
+!.env.example
+*.secret
+secrets.json
+credentials.json
+
+# n8n yerel veritabanı ve geçici dosyalar
+n8n/
+.n8n/
+database.sqlite
+*.sqlite
+
+# İşletim sistemi dosyaları
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE ve editör dosyaları
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node.js (eğer araç scriptleri eklenirse)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python (eğer araç scriptleri eklenirse)
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+
+# Log dosyaları
+*.log
+logs/
+
+# Test ve geçici dosyalar
+tmp/
+temp/
+.tmp/
